@@ -22,6 +22,13 @@ Produces `main.pdf`: **15 slides** (title … thank-you) plus **2 backup
 slides** for Q&A, 17 PDF pages in total. There are no beamer overlays, so
 one frame is exactly one page and the page count is the slide count.
 
+**Audience.** RRPR is a reproducibility workshop, not a statistics or NLP
+venue. The deck states what each result *shows*, not which test produced
+it: no unglossed test names or acronyms, and where a term has to stay
+(LUAR is a named model; AUC on the detection slide) it carries its gloss
+on the slide itself. All numbers are unchanged — de-jargoning touches only
+the labels around them.
+
 Regenerate the QR code (points at
 `https://github.com/akmaier/personal_style_postedit`) with:
 
