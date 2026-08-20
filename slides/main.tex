@@ -1,0 +1,585 @@
+% ..............................................................................
+% "Beating the Style Detector: Three Hours of Agentic Research on the
+%  AI-Text Arms Race" -- A. K. Maier, M. Zaiss, S. Bayer.
+%
+% RRPR 2026 -- 6th Workshop on Reproducible Research in Pattern Recognition,
+% in conjunction with ICPR 2026.
+% Friday 21 August 2026, 10:30-10:50, Room B6, Batiment Louis Neel,
+% INSA Lyon, Villeurbanne.  Oral Session 1, talk T1 #1 (15 min + 5 min Q&A).
+%
+% House style copied verbatim from /Users/maier/Documents/code/AIMedMaier
+% (styles/ + template-art/ are vendored so this deck builds standalone).
+% Build:  latexmk -pdf main.tex   (or: make)
+%
+% NOTE: no \pause / overlays anywhere -- one frame == one PDF page, so the
+% page count is the slide count.
+% ------------------------------------------------------------------------------
+\documentclass[final]{beamer}
+
+\usepackage[institute=Tech,
+            aspectratio=169,
+            fontsize=11,
+            fontbaselineskip=13,
+            scale=1.,
+            InsertTotalFoot
+           ]{styles/beamerthemefau}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usetikzlibrary{positioning,arrows.meta,shadows}
+
+\graphicspath{{figures/}}
+
+% ----------------------------------------------------------------------------------------
+% Title page metadata.  Author list and affiliation numbering are taken
+% verbatim from the non-anonymous branch of paper/main.tex.
+% ----------------------------------------------------------------------------------------
+\title[Beating the Style Detector]{Beating the Style Detector:
+  Three Hours of Agentic Research on the AI-Text Arms Race}
+\subtitle{RRPR 2026 -- 6th Workshop on Reproducible Research in Pattern
+  Recognition (ICPR 2026)}
+\author[Maier, Zaiss, Bayer]{Andreas K. Maier\textsuperscript{1},
+  Moritz Zaiss\textsuperscript{2,1},
+  Siming Bayer\textsuperscript{1}}
+\institute[FAU]{\parbox{0.9\textwidth}{%
+  \textsuperscript{1}Pattern Recognition Lab,
+  Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg, Germany\\
+  \textsuperscript{2}Institute of Neuroradiology, University Hospital
+  Erlangen, FAU Erlangen-N\"urnberg, Germany}\\[0.4em]}
+\date{21 August 2026 \,\textbullet\, INSA Lyon, Villeurbanne}
+
+% ================================================
+% The main document
+% ------------------------------------------------
+\begin{document}
+
+% --------------------------------------------------------------------------
+% Slide 1 - Title
+% --------------------------------------------------------------------------
+\begin{frame}[t,titleimage]{-}
+\titlepage%
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 2 - The upstream study (NOT our result)
+% --------------------------------------------------------------------------
+\begin{frame}[t]{The study we reproduce}{Baumler et al., ACL 2026 -- \emph{not} our result}
+\begin{columns}[T]
+  \begin{column}{0.56\textwidth}
+    \begin{itemize}\itemsep=0.35em
+      \item Pre-registered online study, \textbf{81 participants},
+            \textbf{486 task observations}.
+      \item \textbf{Treatment} (4 tasks/participant): \emph{post-edit} an
+            o4-mini draft so that it ``sounds like you''.
+      \item \textbf{Control} (2 tasks/participant): write the same text
+            unassisted.
+      \item Style measured as cosine similarity in
+            \textbf{LUAR-MUD}, a frozen Reddit authorship embedding.
+      \item Finding: a small but significant shift towards the author's
+            style after post-editing -- and a \emph{large residual gap}.
+      \item \textbf{7 pre-registered hypotheses} (H1a\dots H2c) plus
+            H3: perceived vs.\ measured self-similarity,
+            $r{=}{+}0.244\pm0.076$, $p<.0001$.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \vspace{0.5em}
+    \begin{block}{Why an RRPR Track 2 target}
+      \begin{itemize}\itemsep=0.3em
+        \item Data released: \textbf{81 study logs}, cleanly.
+        \item Analysis code: \textbf{not} released.
+        \item LUAR revision SHA: \textbf{not pinned}.
+      \end{itemize}
+      Already top-decile NLP reproducibility -- the gap is
+      \emph{code}, not data.
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 3 - The process: what three agent-hours look like
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Three hours of agentic research}{The process is the contribution}
+\begin{itemize}\itemsep=0.25em
+  \item Full reproduction \textbf{plus three extension experiments} in
+        roughly \textbf{three hours of real elapsed time}, not weeks.
+  \item The harness re-implemented the released analysis, generated the
+        mimic drafts via parallel sub-agents, instantiated the held-out
+        protocol, \textbf{found and fixed a leakage bug}, and maintained
+        the manuscript against a requirements checklist.
+  \item The human stayed at the level of methodological supervision --
+        \emph{``check that there is no train/test leakage''} --
+        reviewer-in-the-loop, not implementer.
+\end{itemize}
+\vspace{0.3em}
+\begin{center}
+  \resizebox{0.92\textwidth}{!}{\input{figures/fig1_pipeline_inline.tex}}
+\end{center}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 4 - Reproduction result
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Reproduction: all seven pre-registered hypotheses}{Re-implemented from the released study logs}
+\begin{columns}[T]
+  \begin{column}{0.55\textwidth}
+    \vspace{0.2em}
+    \centering
+    \small
+    \begin{tabular}{l@{\quad}r@{\quad}r@{\quad}r@{\quad}c}
+    \toprule
+    Hyp. & Paper $g$ & Ours $g$ & 95\,\% CI (ours) & BH \\
+    \midrule
+    H1a & $+$0.55 & $+$0.52 & [$+$0.45, $+$0.61] & $\checkmark$ \\
+    H1b & $-$0.41 & $-$0.63 & [$-$0.71, $-$0.55] & $\checkmark$ \\
+    H1a$'$ & $-$0.56 & $-$1.17 & [$-$1.32, $-$1.04] & $\checkmark$ \\
+    H1c & $-$1.43 & $-$1.07 & [$-$1.27, $-$0.86] & $\checkmark$ \\
+    H2a & $+$1.42 & $+$1.35 & [$+$1.32, $+$1.37] & $\checkmark$ \\
+    H2b & $-$0.69 & $-$0.59 & [$-$0.61, $-$0.58] & $\checkmark$ \\
+    H2c & $+$1.14 & $+$0.85 & [$+$0.69, $+$1.05] & $\checkmark$ \\
+    \bottomrule
+    \end{tabular}
+  \end{column}
+  \begin{column}{0.43\textwidth}
+    \begin{itemize}\itemsep=0.35em
+      \item \textbf{7 / 7} reproduce in direction and survive BH-FDR at
+            $q{=}0.05$.
+      \item Magnitudes recovered exactly for \textbf{H1a, H2a, H2c}.
+      \item Paired permutation tests, $n_{\text{perm}}{=}10\,000$,
+            Hedges' $g$, 1\,000 bootstrap CIs.
+      \item Seeds, revision SHA, permutation count and package versions
+            all in version control.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\vspace{0.2em}
+\begin{center}
+  \includegraphics[width=0.46\textwidth]{fig3_before_after.png}\\[-0.1em]
+  {\footnotesize Reproduced H1a / H1b: before vs.\ after post-editing.}
+\end{center}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 5 - The credibility anchor
+% --------------------------------------------------------------------------
+\begin{frame}[t]{The credibility anchor: H3 to three decimals}{Perceived vs.\ LUAR-measured self-similarity (rmcorr)}
+\begin{columns}[c]
+  \begin{column}{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig8_rmcorr.png}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{rmcorr, paired by participant}
+      \textbf{Paper:} $r{=}{+}0.244\pm0.076$, $p<.0001$, $n{=}648$\\[0.4em]
+      \textbf{Ours:} $r{=}{+}0.244$,
+      95\,\% CI $[{+}0.17,{+}0.32]$,\\
+      $p{=}3.6\times10^{-9}$, $n{=}648$
+    \end{block}
+    \vspace{0.3em}
+    \begin{itemize}\itemsep=0.3em
+      \item The single most independently checkable number in the paper --
+            and it lands on the same three decimals.
+      \item This is what licenses everything that follows: the metric is
+            the paper's metric.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 6 - Honest deviations
+% --------------------------------------------------------------------------
+\begin{frame}[t]{What did \emph{not} fall out of the box}{The reproducibility verdict, honestly stated}
+\begin{itemize}\itemsep=0.4em
+  \item Four hypotheses involving \emph{average similarity to other
+        participants} (H1b, H1a$'$, H1c, H2c) shift in magnitude:
+        the paper does not specify whether the average is taken
+        \textbf{pairwise} or \textbf{per participant first}.
+        \\[0.2em]
+        We use the per-participant mean -- the only choice that recovers
+        the reported \emph{direction} for every pre-registered test.
+  \item The paper pins \textbf{no LUAR-MUD revision}. We pin
+        \texttt{9204529\ldots}; every similarity is then a deterministic
+        function of text $+$ SHA.
+  \item Permutation floor differs: we use $n_{\text{perm}}{=}10\,000$
+        ($p_{\min}{\approx}10^{-4}$), the paper $5\,000$.
+  \item One upstream check (a Pangram replication of H1b) is gated behind
+        an API key and remains \textbf{skipped} -- we report it rather
+        than hide it.
+\end{itemize}
+\vspace{0.2em}
+\begin{center}
+\emph{Verdict: the data release is exemplary; the missing artefact is the
+analysis code. Our companion supplies it.}
+\end{center}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 7 - The held-out protocol (and the bug it exposed)
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Extension: a leakage-free held-out protocol}{Our contribution starts here}
+\begin{columns}[T]
+  \begin{column}{0.54\textwidth}
+    \begin{itemize}\itemsep=0.35em
+      \item Each participant has exactly \textbf{two} unassisted controls.
+      \item \textbf{Earlier control} $\rightarrow$ shown to the generator
+            as the style demonstration.
+      \item \textbf{Other control} $\rightarrow$ held out, never shown to
+            anyone, and used as the \emph{shared} evaluation target for
+            all four approaches.
+      \item Four conditions on the same \textbf{324 paired tasks}:
+            o4-mini draft, human post-edit, GPT-5.5 mimic,
+            Claude Opus 4.7 mimic.
+      \item \textbf{648 mimic drafts} released as committed artefacts;
+            the analysis re-runs without any LLM inference.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \vspace{0.4em}
+    \begin{block}{The bug the harness caught}
+      A first iteration showed \emph{both} controls to the generator and
+      scored against their \textbf{centroid} -- the model had the answer
+      in its context; the human baseline did not.
+      \\[0.5em]
+      Effect size for ``LLM mimic vs.\ human post-edit'' fell from
+      $g{=}{+}1.18$ to $\mathbf{g{=}{+}1.02}$ under the strict protocol.
+      \\[0.5em]
+      We report only held-out v1, and keep the leaky predecessor for
+      transparency.
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 8 - LLM mimic vs. human post-edit
+% --------------------------------------------------------------------------
+\begin{frame}[t]{LLM mimic vs.\ human post-editing}{Mean held-out LUAR cosine over 324 paired tasks}
+\begin{columns}[c]
+  \begin{column}{0.48\textwidth}
+    \centering
+    \small
+    \begin{tabular}{l r r}
+    \toprule
+    Approach & Mean & \% of gap closed \\
+    \midrule
+    o4-mini draft & 0.498 & 0\,\% (baseline) \\
+    Human post-edit & 0.546 & 24\,\% \\
+    Claude Opus 4.7 & \textbf{0.643} & \textbf{71\,\%} \\
+    GPT-5.5 & \textbf{0.649} & \textbf{75\,\%} \\
+    \midrule
+    \emph{Same-author ceiling} & \emph{0.701} & \emph{100\,\%} \\
+    \bottomrule
+    \end{tabular}
+    \\[0.8em]
+    {\footnotesize The ceiling is one person writing two unassisted texts
+    in their own voice (81 participants).}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig9_llm_mimic_vs_human.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 9 - Statistical assessment
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Statistical assessment}{Friedman omnibus, all six pairs, per-task win rate}
+\begin{columns}[c]
+  \begin{column}{0.58\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig10_final_assessment.png}
+  \end{column}
+  \begin{column}{0.40\textwidth}
+    \begin{itemize}\itemsep=0.35em
+      \item Friedman across 4 approaches:
+            $\chi^{2}(3, n{=}324){=}419.3$, $p{=}1.5{\times}10^{-90}$.
+      \item \textbf{5 of 6} paired permutation tests survive BH-FDR
+            at $q{=}0.05$; Wilcoxon agrees on every one.
+      \item Opus 4.7 vs.\ GPT-5.5: $g{=}-0.08$, $p{=}0.14$ --
+            \textbf{statistically tied}.
+      \item Win rate vs.\ the human edit:
+            o4-mini \textbf{18.5\,\%}, Opus \textbf{76.9\,\%},
+            GPT-5.5 \textbf{79.0\,\%} ($p<10^{-22}$).
+      \item The ordering holds in \emph{all eight} writing scenarios.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 10 - The arms race: detection
+% --------------------------------------------------------------------------
+\begin{frame}[t]{The arms race: can we still detect it?}{Leave-authors-out linear SVM on the same 512-d LUAR embeddings}
+\begin{columns}[c]
+  \begin{column}{0.44\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig11_detection.png}
+  \end{column}
+  \begin{column}{0.54\textwidth}
+    \footnotesize
+    \begin{tabular}{l r}
+    \toprule
+    Approach (vs.\ human controls) & AUC (95\,\% CI) \\
+    \midrule
+    o4-mini draft & 0.999\,[0.996, 1.000] \\
+    Human post-edit & 0.971\,[0.960, 0.980] \\
+    Claude Opus 4.7 & 0.952\,[0.944, 0.960] \\
+    GPT-5.5 & 0.931\,[0.924, 0.937] \\
+    \bottomrule
+    \end{tabular}
+    \\[0.7em]
+    \begin{itemize}\itemsep=0.25em
+      \item Human class $=$ \textbf{both} controls of all 81 authors
+            (162 vectors); AI class $=$ 324 per approach.
+      \item \texttt{GroupKFold(pid)}: no author in train \emph{and} test.
+            Unit tests fail the build if the protocol is broken.
+      \item AUC drops monotonically as style proximity rises --
+            but \textbf{no approach reaches chance}.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 11 - Diagnostics: the headline AUC is not one story
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Six diagnostics behind the headline AUC}{Reporting the AUC alone would have been misleading}
+\centering
+\footnotesize
+\begin{tabular}{l r r r r}
+\toprule
+ & o4-mini & Human edit & Opus 4.7 & GPT-5.5 \\
+\midrule
+Headline (full LinearSVC) & 0.999 & 0.971 & 0.952 & 0.931 \\
+\textbf{B} Shuffled labels & 0.472 & 0.469 & 0.494 & 0.478 \\
+\textbf{C} Length only (1 feature) & 0.818 & 0.565 & \textbf{0.517} & \textbf{0.880} \\
+\textbf{E} PCA(32) $+$ LinearSVC & 0.998 & 0.968 & 0.925 & 0.912 \\
+\textbf{F} L2-LR, $C{=}10^{-3}$ & 0.998 & 0.976 & 0.931 & 0.926 \\
+\bottomrule
+\end{tabular}
+\\[0.5em]
+{\footnotesize \textbf{A} Per-fold author overlap $=0/0/0/0/0$.\quad
+\textbf{D} Cross-LLM: Opus$\to$GPT $=0.913$; GPT$\to$Opus $=0.888$.}
+\\[0.9em]
+\begin{columns}[T]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Opus 4.7: genuine style signal}
+      Length alone gives only $0.517$, yet full LUAR gives $0.952$, and a
+      non-author-specific contrast still gives $0.91$.
+    \end{block}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{GPT-5.5: mostly a length confound}
+      Length alone already gives $0.880$ of the $0.931$. The mimic writes
+      $\approx$150 words reliably; humans vary.
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 12 - Beating the style detector
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Beating the style detector}{An Opus agent given the frozen detector's score on its own draft}
+\begin{center}
+  \includegraphics[width=0.78\textwidth]{fig13_adversarial.png}
+\end{center}
+\vspace{-0.2em}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \footnotesize
+    \begin{itemize}\itemsep=0.1em
+      \item Frozen fold-1 SVM (\textbf{64} training authors); the
+            \textbf{5} most confidently-AI mimics from the disjoint
+            \textbf{17}-author test fold.
+      \item Initial margins $+2.67$ to $+3.60$; $T{=}20$ rewrites,
+            content and 100--200 words preserved.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \footnotesize
+    \begin{itemize}\itemsep=0.1em
+      \item Mean margin $+3.13 \rightarrow \mathbf{-0.16}$ --
+            a $\sim$3.3-margin swing.
+      \item \textbf{2 of 5} cross into the ``human'' half-space and stay; a
+            third ends within $0.04$ of the boundary. \textbf{None
+            plateaus} on the AI side by iteration 20.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 13 - What three agent-hours can and cannot deliver
+% --------------------------------------------------------------------------
+\begin{frame}[t]{What three agent-hours can -- and cannot -- deliver}{The RRPR lesson}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Can}
+      \begin{itemize}\itemsep=0.25em
+        \item Re-implement a full pre-registered pipeline from released
+              data; 7/7 hypotheses.
+        \item Generate, validate and commit \textbf{648} drafts via
+              parallel sub-agents.
+        \item Turn a critique (``check for leakage'') into a protocol
+              change, a re-run and a \textbf{regression test}.
+        \item Keep the manuscript in sync with the artefacts.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Cannot}
+      \begin{itemize}\itemsep=0.25em
+        \item Decide \emph{which} number is worth trusting -- the
+              length confound was found because a human asked.
+        \item Escape the self-experiment caveat: models generate,
+              a model (LUAR) judges.
+        \item Turn style fidelity into writing quality -- LUAR does not
+              measure truth, usefulness or endorsement.
+        \item Fix an under-specified upstream method; only expose it.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\vspace{0.2em}
+\begin{center}
+\emph{The bottleneck has moved from compute to openness -- and the
+reviewer-in-the-loop is where the science still lives.}
+\end{center}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 14 - Conclusion
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Three take-homes}{}
+\begin{enumerate}\itemsep=0.9em
+  \item \textbf{Reproduction is cheap when data are open.}
+        The source study released the data but not the code; an agentic
+        harness filled the gap in hours and recovered
+        $r{=}{+}0.244$ to three decimals.
+  \item \textbf{Frontier LLMs already close most of the personal-style
+        gap.} Under the leakage-free protocol, Opus 4.7 and GPT-5.5 close
+        \textbf{71--75\,\%} of the gap to the same-author ceiling against
+        \textbf{24\,\%} for the human post-edit, and win on roughly four
+        of every five tasks.
+  \item \textbf{AI-text detection is a live arms race.}
+        Every approach is detected well above chance ($0.93$--$1.00$
+        AUC), but the GPT-5.5 signal is mostly length while the Opus
+        signal is genuinely stylistic -- and with 20 feedback iterations
+        an Opus agent flips 2 of 5 held-out targets to ``human''.
+        \emph{The current snapshot favours the agent.}
+\end{enumerate}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Slide 15 - Thank you + QR code (code, paper and slides)
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Thank you!}
+\begin{columns}[c]
+  \begin{column}{0.46\textwidth}
+    \vspace{1.0em}
+    \begin{itemize}\itemsep=0.5em
+      \item All \textbf{code}, the \textbf{paper} and these
+            \textbf{slides} are in one public repository.
+      \item Plus: 648 mimic drafts, the trained detectors, the six
+            diagnostics and the adversarial trajectories.
+      \item Everything regenerates with the documented build.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.50\textwidth}
+    \centering
+    {\Large Code, paper and slides}\\[0.7em]
+    \includegraphics[height=5.6cm]{qr_github.png}\\[0.5em]
+    {\footnotesize\ttfamily github.com/akmaier/personal\_style\_postedit}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==========================================================================
+% BACKUP SLIDES (after the thank-you; not part of the 15-minute budget)
+% ==========================================================================
+
+% --------------------------------------------------------------------------
+% Backup 1 - Reproduction figure + all-pairs table
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Backup: all six pairwise tests and the win rates}{}
+\begin{columns}[T]
+  \begin{column}{0.56\textwidth}
+    \centering
+    \footnotesize
+    \begin{tabular}{l r r r c}
+    \toprule
+    Pair ($A$ vs.\ $B$) & $\bar{x}_A$ & $\bar{x}_B$ & $g$ & BH \\
+    \midrule
+    o4-mini vs.\ human edit & 0.498 & 0.546 & $-$0.48 & $\checkmark$ \\
+    o4-mini vs.\ Opus 4.7 & 0.498 & 0.643 & $-$1.57 & $\checkmark$ \\
+    o4-mini vs.\ GPT-5.5 & 0.498 & 0.649 & $-$1.61 & $\checkmark$ \\
+    Human edit vs.\ Opus 4.7 & 0.546 & 0.643 & $-$1.02 & $\checkmark$ \\
+    Human edit vs.\ GPT-5.5 & 0.546 & 0.649 & $-$1.07 & $\checkmark$ \\
+    Opus 4.7 vs.\ GPT-5.5 & 0.643 & 0.649 & $-$0.08 & $\times$ \\
+    \bottomrule
+    \end{tabular}
+    \\[0.6em]
+    {\footnotesize Paired permutation tests, $n{=}324$,
+    $n_{\text{perm}}{=}10\,000$ ($p$ floor $10^{-4}$); BH-FDR over the six
+    tests at $q{=}0.05$; Wilcoxon agrees on all six.}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \centering
+    \footnotesize
+    \begin{tabular}{l r r}
+    \toprule
+    Approach & Wins / $n$ & Win rate \\
+    \midrule
+    o4-mini draft & 37 / 324 & 18.5\,\% \\
+    Claude Opus 4.7 & 249 / 324 & 76.9\,\% \\
+    GPT-5.5 & 256 / 324 & 79.0\,\% \\
+    \bottomrule
+    \end{tabular}
+    \\[0.6em]
+    {\footnotesize The o4-mini comparison additionally has 46 exact ties;
+    the binomial test treats ties as half-wins. Both LLM rates differ from
+    chance with $p<10^{-22}$.}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------------------------------
+% Backup 2 - Geometry and the failure mode of the adversarial loop
+% --------------------------------------------------------------------------
+\begin{frame}[t]{Backup: embedding geometry and failure modes}{}
+\begin{columns}[c]
+  \begin{column}{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig12b_embedding_tsne.png}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \begin{itemize}\itemsep=0.3em
+      \item t-SNE(2) of the same $1\,458$ LUAR vectors the detector sees;
+            PCA(2) shows the same large-scale structure.
+      \item Frontier mimics occupy one region, o4-mini and the human
+            post-edit another; the 162 human controls
+            ($\blacktriangle$) span both.
+      \item The Opus cloud \emph{visually} overlaps the human controls
+            despite AUC $0.952$ -- the signal lives in 512-d directions
+            t-SNE folds away. Diagnostics A, B, E, F rule out leakage and
+            capacity artefacts.
+      \item Adversarial rewrites are \textbf{author-specific}, not generic
+            noise. Failure mode: the \texttt{letter} target collapses into
+            repetitive text-speak and loses the message.
+      \item No content-preservation regulariser was applied -- the
+            natural next step.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,11 @@
+# latexmk build products (main.pdf is committed)
+*.aux
+*.bcf
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.toc

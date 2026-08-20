@@ -1,0 +1,49 @@
+% TikZ pipeline diagram (inlined into main.tex via \input).
+% A standalone variant for previewing is at fig1_pipeline.tex.
+\begin{tikzpicture}[
+  font=\small,
+  node distance=10pt and 18pt,
+  box/.style={
+    draw, thick, rounded corners=2pt, minimum height=22pt,
+    inner sep=4pt, align=center,
+    drop shadow={opacity=0.20, shadow xshift=1.4pt, shadow yshift=-1.4pt}
+  },
+  data/.style={box, fill=black!4, minimum width=68pt},
+  proc/.style={box, fill=blue!8, minimum width=78pt},
+  test/.style={box, fill=green!8, minimum width=72pt},
+  outbox/.style={box, fill=orange!10, minimum width=82pt},
+  >={Latex[length=4pt]}
+]
+  \node[data] (logs)   {81 study logs\\\textit{(released)}};
+  \node[proc, right=of logs]  (tidy)   {tidy frames};
+  \node[proc, right=of tidy]  (luar)   {LUAR-MUD};
+  \node[proc, right=of luar]  (sim)    {similarity\\tables};
+  \node[test, right=of sim]   (tests)  {paired tests\\Hedges' $g$};
+  \node[outbox, right=of tests] (figs)  {Figs.~3--8};
+
+  \node[proc, below=18pt of luar, minimum width=92pt]
+        (gen) {LLM mimic gen\\+ LUAR-MUD};
+  \node[proc, right=of gen] (mimsim) {held-out\\sim. table};
+  \node[test, right=of mimsim] (final) {Friedman + 6\\paired tests};
+  \node[outbox, right=of final] (fig9)  {Figs.~9, 10};
+
+  % Drafts box, placed to the left of `gen`. It feeds into the mimic
+  % generation + embedding stage.
+  \node[data, below=18pt of gen, xshift=-58pt]
+        (drafts) {Opus + GPT-5.5\\drafts};
+
+  \draw[->] (logs)  -- (tidy);
+  \draw[->] (tidy)  -- (luar);
+  \draw[->] (luar)  -- (sim);
+  \draw[->] (sim)   -- (tests);
+  \draw[->] (tests) -- (figs);
+
+  % Branch into the extension lane: planning details flow into the
+  % mimic-generation + embedding stage, and the generated drafts feed it
+  % from below.
+  \draw[->] (tidy.south) |- (gen.west);
+  \draw[->] (drafts) -| (gen.south);
+  \draw[->] (gen) -- (mimsim);
+  \draw[->] (mimsim) -- (final);
+  \draw[->] (final) -- (fig9);
+\end{tikzpicture}
