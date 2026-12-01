@@ -34,3 +34,4 @@ tables/*.tex
 # blind review; main_arxiv.pdf is the author-credited version for arXiv.
 !main_anonymous.pdf
 !main_arxiv.pdf
+camera_ready/
