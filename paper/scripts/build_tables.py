@@ -155,16 +155,62 @@ def build_detection_table(df: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---------------------------------------------------------------------------
+# Aggregation sensitivity of the "other participants" hypotheses (stage 16)
+# ---------------------------------------------------------------------------
+
+def build_aggregation_table(df: pd.DataFrame) -> str:
+    hyps = ["H1a'", "H1c", "H2c"]
+    label = {"H1a'": r"H1a$'$", "H1c": "H1c", "H2c": "H2c"}
+    lines = [
+        r"\begin{tabular}{l@{\quad}r@{\quad}r@{\quad}r@{\quad}r}",
+        r"\toprule",
+        r"Hyp. & Paper $g$ & Mixed (Tab.\,\ref{tab:repro}) & Pairwise & Centroid \\",
+        r"\midrule",
+    ]
+    for h in hyps:
+        sub = df[df["hypothesis"] == h].set_index("aggregation")
+        cells = [
+            rf"{_fmt_g(sub.loc[a, 'g'])}\,{_fmt_ci(sub.loc[a, 'ci_low'], sub.loc[a, 'ci_high'])}"
+            for a in ("mixed", "pairwise", "centroid")
+        ]
+        lines.append(rf"{label[h]} & {_fmt_g(sub['paper_g'].iloc[0])} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Wall-clock timing of the agentic run, from the git history (stage 17)
+# ---------------------------------------------------------------------------
+
+def build_timing_table(df: pd.DataFrame) -> str:
+    lines = [
+        r"\begin{tabular}{l@{\quad}c@{\quad}r}",
+        r"\toprule",
+        r"Stage & UTC & Minutes \\",
+        r"\midrule",
+    ]
+    for _, r in df.iterrows():
+        lines.append(rf"{r['stage']} & {r['start_utc']}--{r['end_utc']} & {int(r['minutes'])} \\")
+    lines += [r"\midrule", rf"Total & {df['start_utc'].iloc[0]}--{df['end_utc'].iloc[-1]} & {int(df['minutes'].sum())} \\"]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     repro = pd.read_csv(RESULTS / "hypothesis_tests.csv")
     pairs = pd.read_csv(RESULTS / "final_pairwise_tests.csv")
     wins = pd.read_csv(RESULTS / "final_win_vs_human.csv")
     detection = pd.read_csv(RESULTS / "detection_aucs.csv")
+    aggregation = pd.read_csv(RESULTS / "aggregation_sensitivity.csv")
+    timing = pd.read_csv(RESULTS / "agentic_timing.csv")
 
     (OUT / "tab_reproduction.tex").write_text(build_reproduction_table(repro))
     (OUT / "tab_pairwise.tex").write_text(build_pairwise_table(pairs))
     (OUT / "tab_winrate.tex").write_text(build_winrate_table(wins))
     (OUT / "tab_detection.tex").write_text(build_detection_table(detection))
+    (OUT / "tab_aggregation.tex").write_text(build_aggregation_table(aggregation))
+    (OUT / "tab_timing.tex").write_text(build_timing_table(timing))
 
     print("wrote:")
     for p in OUT.glob("*.tex"):

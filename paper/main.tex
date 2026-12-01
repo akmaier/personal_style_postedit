@@ -93,10 +93,10 @@ $0.93$--$1.00$ across approaches; six diagnostics show that GPT-5.5
 detection is mostly a length confound while Opus detection is a
 genuine stylistic signature. Given $T{=}20$ feedback iterations
 against the frozen detector, an Opus agent flips two of five
-held-out test mimics to the human half-space and shrinks every
-margin by an order of magnitude. With moderate effort against a
-known detector, a frontier LLM can already efficiently lower its
-own AI-detection probability. All code, $648$ mimic drafts, trained
+held-out test mimics to the human half-space and lowers every
+margin in a five-target case study. This suggests, but with $n{=}5$
+does not establish, that a frontier LLM can lower its own
+AI-detection score against a known detector. All code, $648$ mimic drafts, trained
 detectors, diagnostics, and adversarial trajectories are released.
 
 \keywords{Reproducible research \and AI-text detection \and
@@ -126,8 +126,21 @@ companion paper.
 This paper is that companion. The methodological point is
 straightforward: when released data already exist and an
 agentic-research harness is available, full reproduction plus three
-extension experiments can be executed in roughly three hours of real
-elapsed time rather than weeks. In the present project, the harness,
+extension experiments can be executed in hours of real elapsed time
+rather than weeks. By the commit history (Table~\ref{tab:timing}),
+the reproduction took $35$ minutes, reproduction plus the first
+extension about three and a half hours, and all three extensions
+just under six (elapsed time, human reviewer in the loop).
+
+\begin{table}[t]
+\centering
+\caption{Elapsed time of the agentic run (2~May~2026) from the
+commit history; each stage ends with the agent's commit
+(\texttt{scripts/17\_agentic\_timing.py}).}
+\label{tab:timing}
+\small
+\input{tables/tab_timing.tex}
+\end{table} In the present project, the harness,
 in the spirit of
 Karpathy's autoresearch~\cite{karpathy2026autoresearch} and
 Zaiss et~al.~\cite{zaiss2026agent4mr}, served as the execution layer
@@ -139,21 +152,12 @@ against an explicit requirements checklist. The human investigator
 remained at the level of methodological supervision, issuing
 requests such as ``check that there is no train/test leakage'',
 while the harness translated those requests into concrete code
-changes and re-ran the pipeline. This remains within the RRPR
-Track\,2 scope: the scientific object is the companion
-reproducibility study, and the agentic loop is the means by which
-it is carried out.
+changes and re-ran the pipeline.
 
 The paper is organised as four contributions.
 Sections~\ref{sec:methods-repro}--\ref{sec:repro-results} re-implement
 the source paper's full statistical pipeline from the released logs
-and reproduce every preregistered hypothesis. The pipeline combines
-three components: LUAR-MUD~\cite{rivera2021luar} as a frozen
-authorship-style embedding model, paired permutation tests with
-Hedges' $g$~\cite{hedges1981} as the group-comparison instrument, and
-\emph{repeated-measures correlation} (rmcorr,
-Bakdash and Marusich~\cite{bakdash2017rmcorr}) for the within-subject
-correlation between perceived and embedding-measured self-similarity. Section~\ref{sec:extension} extends the design with a
+and reproduce every preregistered hypothesis. Section~\ref{sec:extension} extends the design with a
 leakage-free held-out evaluation that shows one of each
 participant's two unassisted controls to a frontier LLM as a style
 demonstration and reserves the other as the shared evaluation target
@@ -173,15 +177,8 @@ prompt encodes a known stylistic constraint (the demonstrated style
 sample), while the LLM provides the unstructured generation step.
 The same metric-guided idea also drives the adversarial rewriting
 loop: a frozen detector provides an external objective signal while
-the frontier model searches over rewrites. In the present paper this
-signal can only act at inference time, because the frontier agentic
-models we use do not expose trainable weights; the same principle
-should be even stronger when the loss is available directly during
-fine-tuning or pretraining, as in
-Karpathy's autoresearch~\cite{karpathy2026autoresearch}. We therefore
-use the same template in a narrower RRPR Track\,2 sense: a
-tightly-defined task, a fixed automatic metric, and an auditable
-companion pipeline~\cite{karpathy2026autoresearch,zaiss2026agent4mr}.
+the frontier model searches over rewrites; here the signal acts at
+inference time only, since the models expose no trainable weights.
 
 All reported artefacts can be regenerated from the released source
 with the documented build procedure.\ifanonymous
@@ -223,9 +220,8 @@ similarity than texts by different authors. We treat it as a fixed
 \emph{known operator} for the pattern-recognition reader: our
 pipeline does not fine-tune it, the revision SHA is pinned, and every
 similarity is a deterministic function of the text plus that pinned
-SHA. This is exactly the framing of hybrid models that
-Maier et~al.~\cite{maier2018precision,maier2022knownoperator}
-advocate---the network is fixed, the task lives outside the network
+SHA. This is the known-operator framing introduced above---the
+network is fixed, the task lives outside the network
 (here, the prompt design and the held-out protocol). Treating LUAR
 this way is what makes the comparison reproducible in
 Section~\ref{sec:extension}.
@@ -258,9 +254,7 @@ text with LUAR-MUD pinned to revision \texttt{9204529}, and persist
 the embeddings as a single cached matrix so the rest of the pipeline
 is CPU-only. The full pipeline is implemented in Python with
 standard scientific libraries and Pingouin. Pipeline overview in
-Fig.~\ref{fig:pipeline}; for a general accessible introduction to
-embedding-based pipelines of this kind in adjacent
-domains see Maier et~al.~\cite{maier2019gentle}.
+Fig.~\ref{fig:pipeline}.
 
 \paragraph{Statistical protocol.}
 Group comparisons use two-sided paired permutation tests with
@@ -292,13 +286,21 @@ Baumler et~al.~\cite{baumler2026personalstyle}. All seven preregistered
 hypotheses survive BH-FDR at $q{=}0.05$ in our re-implementation,
 with the same direction as the paper. Effect-size
 magnitudes for the four hypotheses involving \emph{average similarity
-to other participants} (H1b, H1a$'$, H1c, H2c) shift somewhat because
-the paper does not fully specify whether ``similarity to
-LLM-generated text'' is averaged pairwise or per-participant first;
-we use the per-participant mean (each other participant contributes
-one value), which yields the directions reported in the paper for
-\emph{every} preregistered test, and exactly recovers the magnitudes
-the paper reports for H1a, H2a, and H2c.
+to other participants} (H1b, H1a$'$, H1c, H2c) shift because the
+paper does not specify how the two sides of these comparisons are
+aggregated. Our pipeline compares a draft with the author's own
+control \emph{centroid} and with the mean \emph{pairwise} cosine to
+other participants' texts. This yields the paper's direction for \emph{every} test and its
+magnitudes for H1a, H2a, and H2c, but doubles H1a$'$ ($g{=}{-}1.17$
+against ${-}0.56$). Table~\ref{tab:aggregation} recomputes the
+self-versus-other hypotheses under all three choices. The H1a$'$ gap
+is an aggregation artefact: with both sides aggregated alike, H1a$'$
+falls to ${-}0.57$ (pairwise) or ${-}0.59$ (centroid), inside the
+paper's interval $[{-}0.70, {-}0.43]$. No single choice recovers all
+three published values (the symmetric ones overshoot H1c and H2c),
+but under every choice the directions hold and every 95\,\% interval
+excludes zero.
+
 
 \begin{table}[t]
 \centering
@@ -317,6 +319,16 @@ than $g$.}
 paper $r{=}+0.244\pm0.076$, $p<.0001$, $n{=}648$;\,
 ours $r{=}+0.244$, 95\,\% CI $[+0.17,+0.32]$, $p{=}3.6{\times}10^{-9}$,
 $n{=}648$.}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Self-versus-other hypotheses under three aggregation
+choices (Hedges' $g$, 95\,\% bootstrap CI, $n{=}324$). \textsc{Mixed}
+(Table~\ref{tab:repro}): own centroid vs.\ mean pairwise cosine to
+others; the other two aggregate both sides alike.}
+\label{tab:aggregation}
+\resizebox{\textwidth}{!}{\input{tables/tab_aggregation.tex}}
 \end{table}
 
 \paragraph{Reproducibility verdict.} The dataset is released cleanly
@@ -437,7 +449,7 @@ binomial test treats ties as half-wins.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../figures/fig10_final_assessment.png}
+\includegraphics[width=0.85\linewidth]{../figures/fig10_final_assessment.png}
 \caption{Final 4-way assessment.\,\,\textbf{(a)}~Distributions of
 held-out LUAR cosine for each approach, with the human-edit threshold
 (dotted) and the same-author control--vs.--control upper bound
@@ -655,13 +667,12 @@ iteration~$20$, a $\sim$$3.3$-margin swing. Two of the five
 into ``human'' and stay there; a third (\texttt{reassurance})
 finishes within $0.04$ margin units of the boundary. None of the
 five trajectories plateaus on the AI side---all are still moving
-down at iteration~$20$. The natural reading is that the agent has
-not yet exhausted the adversarial direction: with more iterations
-or light fine-tuning of the rewriting strategy on within-loop
-feedback, the same harness should be expected to flip the remaining
-targets as well. This is the strongest version of the arms race in
-this paper, and it points toward the agent winning rather than the
-detector.
+down at iteration~$20$. With five targets this is a case study,
+not a finding about the arms race as a whole: it shows that the
+direction is open to the agent against this frozen detector, but it
+cannot say how often, or against which detectors, a rewrite
+succeeds. Whether more iterations would flip the remaining three
+targets is not tested here.
 
 \paragraph{Adversarial strategies are author-specific, not generic
 adversarial noise.}
@@ -681,15 +692,10 @@ cases. The two trajectories that \emph{did} cross the boundary
 iteration-$0$ draft was most polished and therefore had the most
 stylistic distance to recover; the others were either more
 genre-constrained or already partway human-coded at iteration~$0$.
-We did \emph{not} regularise the rewrites toward the original draft's
-content beyond preserving the substantive planning details and the
-$100$--$200$ word range. An explicit content-similarity regulariser
-would tighten the trade-off between ``defeats the detector'' and
-``still says what the author meant'', and is a natural next step.
 
-\begin{figure}[!htbp]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{../figures/fig13_adversarial.png}
+\includegraphics[width=0.75\linewidth]{../figures/fig13_adversarial.png}
 \caption{Agentic adversarial rewriting against the frozen Opus
 fold-1 detector. \textbf{Left:} per-target margin trajectories over
 $T{=}20$ iterations; dashed line at $0$ is the SVM decision
@@ -739,8 +745,8 @@ the released study has no third control for us to compare
 demonstration-set sizes.
 \textit{Detection ceiling vs.\ floor:} Section~\ref{sec:detection}'s
 linear SVM is a \emph{lower bound} on detectability, and the
-adversarial-rewriting result an \emph{upper bound} on what an LLM
-agent with $20$ feedback iterations can already remove; the
+adversarial-rewriting result a five-target case study of what an
+LLM agent with $20$ feedback iterations can remove; the
 relative ordering across approaches is robust, but the absolute
 AUCs are a snapshot of spring 2026.
 \textit{Unregularised rewrites:} the adversarial loop in
@@ -776,10 +782,9 @@ while the Opus signal is genuinely stylistic. When an Opus agent
 sees the detector's score on its own draft and is asked to lower
 it, every trajectory descends consistently and two of five
 held-out targets cross the decision boundary into ``human'' within
-twenty iterations; none plateaus on the AI side, so a longer
-closed-weight inference-time loop is expected to flip more of the
-rest, and direct weight updates against a comparable loss should be
-stronger still. The current snapshot favours the agent.
+twenty iterations. With five targets this is a case study; a
+larger target set and detectors other than a frozen linear SVM are
+needed before anything can be said about who is ahead.
 
 All released artefacts (code, $648$ LLM-mimic drafts, trained
 detectors, diagnostic outputs, adversarial trajectories, and the

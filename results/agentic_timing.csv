@@ -1,0 +1,8 @@
+stage,commit,start_utc,end_utc,minutes
+Reproduction plan,fccfa67,13:36,13:48,12
+"Reproduction pipeline (data, LUAR, statistics, figures)",9ffda6d,13:48,14:11,23
+"Extension 1: leakage-free LLM mimics (Opus 4.7, GPT-5.5)",ca3be12,14:11,16:46,154
+Assessment of reproduction and Extension 1,8128270,16:46,17:00,15
+Paper draft,cca7bde,17:00,17:48,48
+Extension 2: detection and diagnostics,a9c1784,17:48,18:40,52
+Extension 3: adversarial rewriting,ad3145a,18:40,20:12,92
