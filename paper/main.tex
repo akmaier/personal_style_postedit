@@ -140,52 +140,44 @@ commit history; each stage ends with the agent's commit
 \label{tab:timing}
 \small
 \input{tables/tab_timing.tex}
-\end{table} In the present project, the harness,
-in the spirit of
-Karpathy's autoresearch~\cite{karpathy2026autoresearch} and
-Zaiss et~al.~\cite{zaiss2026agent4mr}, served as the execution layer
-for the full pipeline: re-implementing the released analysis,
-generating the LLM-mimic drafts via parallel sub-agents,
-instantiating the held-out protocol, identifying and correcting an
-initially shipped leakage bug, and maintaining the manuscript
-against an explicit requirements checklist. The human investigator
-remained at the level of methodological supervision, issuing
-requests such as ``check that there is no train/test leakage'',
-while the harness translated those requests into concrete code
-changes and re-ran the pipeline.
+\end{table} In the spirit of Karpathy's autoresearch~\cite{karpathy2026autoresearch}
+and Zaiss et~al.~\cite{zaiss2026agent4mr}, the harness executed the full
+pipeline: re-implementing the released analysis, generating
+LLM-mimic drafts via parallel sub-agents, instantiating the held-out
+protocol, identifying and correcting an initially shipped leakage
+bug, and maintaining the manuscript against an explicit
+requirements checklist. Human supervision remained methodological
+(e.g., ``check that there is no train/test leakage''); the harness
+implemented requests through code changes and re-ran the pipeline.
 
-The paper is organised as four contributions.
+The paper makes four contributions.
 Sections~\ref{sec:methods-repro}--\ref{sec:repro-results} re-implement
-the source paper's full statistical pipeline from the released logs
-and reproduce every preregistered hypothesis. Section~\ref{sec:extension} extends the design with a
-leakage-free held-out evaluation that shows one of each
-participant's two unassisted controls to a frontier LLM as a style
-demonstration and reserves the other as the shared evaluation target
-across all four conditions (o4-mini draft, human post-edit, GPT-5.5
-mimic, Opus\,4.7 mimic). Section~\ref{sec:stats} reports a Friedman
-omnibus, all six paired tests with BH-FDR, and a per-task win-rate
+the source paper's full statistical pipeline from the released logs,
+reproducing every preregistered hypothesis.
+Section~\ref{sec:extension} adds a leakage-free held-out evaluation:
+one of each participant's two unassisted controls demonstrates style
+to a frontier LLM; the other is reserved as the shared target across all
+four conditions (o4-mini draft, human post-edit, GPT-5.5 mimic,
+Opus\,4.7 mimic). Section~\ref{sec:stats} reports a Friedman
+omnibus, all six BH-FDR-adjusted paired tests, and a per-task win rate
 against the human-edit threshold. Section~\ref{sec:detection}
-re-casts the same data as an AI-text detection task, runs six
-robustness diagnostics, and closes the loop with an adversarial
-rewriting experiment in which an Opus\,4.7 agent receives the
-detector's score on its current draft and is asked to defeat it.
+recasts the data as AI-text detection with six robustness
+diagnostics and adversarial rewriting: an Opus\,4.7 agent receives
+its current draft's detector score and instructions to defeat it.
 
-We frame the LLM-mimic prompt explicitly as a \emph{hybrid /
-known-operator} approach, in the sense of
-Maier et~al.~\cite{maier2018precision,maier2022knownoperator}: the
-prompt encodes a known stylistic constraint (the demonstrated style
-sample), while the LLM provides the unstructured generation step.
-The same metric-guided idea also drives the adversarial rewriting
-loop: a frozen detector provides an external objective signal while
-the frontier model searches over rewrites. In the present paper this
-signal can only act at inference time, because the frontier agentic
-models we use do not expose trainable weights; the same principle
-should be even stronger when the loss is available directly during
-fine-tuning or pretraining, as in
-Karpathy's autoresearch~\cite{karpathy2026autoresearch}. We therefore
-use the same template in a narrower RRPR Track\,2 sense: a
-tightly-defined task, a fixed automatic metric, and an auditable
-companion pipeline~\cite{karpathy2026autoresearch,zaiss2026agent4mr}.
+The LLM-mimic prompt is explicitly \emph{hybrid / known-operator}
+in Maier et~al.~\cite{maier2018precision,maier2022knownoperator}'s
+sense: it encodes the demonstrated style as a known constraint; the
+LLM supplies unstructured generation. Similarly, the frozen detector of the adversarial
+loop supplies an external objective for the
+frontier model's rewrite search. Our frontier agentic models expose
+no trainable weights, restricting this signal to inference; direct
+loss access during fine-tuning or pretraining should strengthen the
+principle, as in Karpathy's
+autoresearch~\cite{karpathy2026autoresearch}. For RRPR Track\,2,
+we use the same template narrowly: a tightly-defined task, fixed
+automatic metric, and auditable companion
+pipeline~\cite{karpathy2026autoresearch,zaiss2026agent4mr}.
 
 All reported artefacts can be regenerated from the released source
 with the documented build procedure.\ifanonymous
@@ -720,54 +712,48 @@ zero by iteration $20$.}
 \section{Discussion and limitations}\label{sec:discussion}
 
 \paragraph{Self-experiment caveat.}
-Both LLMs in our extension generated their own drafts, and an
-external embedding model (LUAR-MUD) judged them. The metric was
-independently validated against the paper's reported
-$r{=}0.244$ rmcorr in
-Section~\ref{sec:repro-results} (we recover it to three decimal
-places), but a model-on-model evaluation is still a model-on-model
-evaluation, and a third independent generator would tighten the
+Both extension LLMs generated their own drafts, judged by an external
+embedding model, LUAR-MUD. Independent metric validation recovered
+the paper's $r{=}0.244$ rmcorr to three decimal places
+(Section~\ref{sec:repro-results}), but evaluation remains
+model-on-model; a third independent generator would strengthen the
 result.
 
 \paragraph{Workflow comparison, not raw writing skill.}
-Human post-editors were given an unconditioned o4-mini draft to
-edit; the LLM mimics were shown a style sample and wrote from
-scratch. We compare two \emph{workflows}, not human vs.\ LLM raw
-writing ability. A natural follow-up: an unassisted LLM, or a
+Human post-editors edited unconditioned o4-mini drafts; LLM mimics
+wrote from scratch using a style sample. We compare two
+\emph{workflows}, not human vs.\ LLM raw writing ability.
+Natural follow-ups: an unassisted LLM or a
 human-edits-LLM-edits-LLM round-trip.
 
 \paragraph{Style fidelity is not writing quality.}
-LUAR-MUD measures whether a draft sounds like a particular author.
-Baumler et~al.~\cite{baumler2026personalstyle}'s own \S6.3 already
-shows that \emph{perceived} stylistic authenticity and LUAR
-similarity can come apart, with participants rating their post-edits
-as authentic even when LUAR sees residual LLM cues. Our paper does
-not measure trustworthiness, factual correctness, or whether a
-participant would actually endorse the mimic draft.
+LUAR-MUD measures author-specific stylistic resemblance.
+Baumler et~al.~\cite{baumler2026personalstyle}'s \S6.3 shows
+\emph{perceived} stylistic authenticity can diverge from LUAR
+similarity: participants rated their post-edits authentic despite
+LUAR detecting residual LLM cues. Trustworthiness, factual
+correctness, and whether participants would endorse mimic drafts
+remain unmeasured.
 
 \paragraph{Other limitations, briefly.}
-\textit{One Opus outlier} ($0.56$ lexical overlap with its demo)
-shifts the Opus mean by $<0.001$ and the headline $g$ by $<0.01$;
-we disclose rather than exclude it.
-\textit{$n_{\text{demos}}{=}1$} because the second of each
-author's two unassisted controls is reserved as the eval target;
-the released study has no third control for us to compare
-demonstration-set sizes.
-\textit{Detection ceiling vs.\ floor:} Section~\ref{sec:detection}'s
-linear SVM is a \emph{lower bound} on detectability, and the
-adversarial-rewriting result a five-target case study of what an
-LLM agent with $20$ feedback iterations can remove; the
-relative ordering across approaches is robust, but the absolute
-AUCs are a snapshot of spring 2026.
-\textit{Unregularised rewrites:} the adversarial loop in
-Section~\ref{sec:detection} optimises only the SVM margin and the
-$100$--$200$ word range. With no explicit content-preservation
-constraint, the strongest rewrites drift away from the polish and
-the cadence of the iteration-$0$ draft; whether they still convey
-the same intent to a human reader is not measured here. A
-content-similarity regulariser (a sentence-embedding cosine floor,
-or a ROUGE/BLEU floor against the original) is the natural next
-step.
+\textit{One Opus outlier} ($0.56$ lexical overlap with its demo;
+disclosed, not excluded) shifts the Opus mean by $<0.001$ and
+headline $g$ by $<0.01$.
+\textit{$n_{\text{demos}}{=}1$}: the second of each author's two
+unassisted controls is the evaluation target; the released study
+lacks a third for comparing demonstration-set sizes.
+\textit{Detection ceiling vs.\ floor:}
+Section~\ref{sec:detection}'s linear SVM is a \emph{lower bound}
+on detectability; adversarial rewriting is a five-target case study
+of what an LLM agent can remove with $20$ feedback iterations.
+Rankings across approaches are robust; absolute AUCs reflect spring 2026.
+\textit{Unregularised rewrites:} Section~\ref{sec:detection}'s
+adversarial loop optimises only the SVM margin and $100$--$200$
+word range. Without explicit content-preservation constraints, the
+strongest rewrites drift from the iteration-$0$ draft's polish and
+cadence; intent preservation for human readers is unmeasured.
+A content-similarity regulariser (sentence-embedding cosine floor
+or ROUGE/BLEU floor against the original) is the natural next step.
 
 %-------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion}
