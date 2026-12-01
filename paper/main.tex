@@ -135,8 +135,7 @@ just under six (elapsed time, human reviewer in the loop).
 \begin{table}[t]
 \centering
 \caption{Elapsed time of the agentic run (2~May~2026) from the
-commit history; each stage ends with the agent's commit
-(\texttt{scripts/17\_agentic\_timing.py}).}
+commit history; each stage ends with the agent's commit.}
 \label{tab:timing}
 \small
 \input{tables/tab_timing.tex}
@@ -165,9 +164,9 @@ recasts the data as AI-text detection with six robustness
 diagnostics and adversarial rewriting: an Opus\,4.7 agent receives
 its current draft's detector score and instructions to defeat it.
 
-The LLM-mimic prompt is explicitly \emph{hybrid / known-operator}
-in Maier et~al.~\cite{maier2018precision,maier2022knownoperator}'s
-sense: it encodes the demonstrated style as a known constraint; the
+The LLM-mimic prompt is explicitly a \emph{hybrid}, \emph{known-operator}
+approach in the sense of
+Maier et~al.~\cite{maier2018precision,maier2022knownoperator}: it encodes the demonstrated style as a known constraint; the
 LLM supplies unstructured generation. Similarly, the frozen detector of the adversarial
 loop supplies an external objective for the
 frontier model's rewrite search. Our frontier agentic models expose
@@ -263,7 +262,7 @@ Group comparisons use two-sided paired permutation tests with
 $n_{\text{perm}}{=}10\,000$, which gives a smallest reportable
 $p$-value of $1{/}(n_{\text{perm}}{+}1)\approx10^{-4}$. Effect sizes
 are Hedges' $g$~\cite{hedges1981} with the small-sample correction;
-$95\,\%$ CIs come from $1\,000$ bootstrap resamples. Multiple-testing
+bootstrap $95\,\%$ CIs use $1\,000$ resamples. Multiple-testing
 correction uses Benjamini--Hochberg~\cite{benjamini1995fdr} at
 $q{=}0.05$ over the seven preregistered hypotheses. The H3
 correlation between perceived self-similarity (averaged from two
@@ -554,7 +553,7 @@ AUC is $\mathbf{0.517}$ on Opus and $\mathbf{0.880}$ on GPT-5.5---
 the Opus signal is genuinely stylistic.}
 \textbf{(D)}~Cross-LLM transfer is $0.913$ (Opus$\to$GPT-5.5) and
 $0.888$ (GPT-5.5$\to$Opus)---a generic frontier-LLM signature
-exists. \textbf{(E,F)}~PCA(32)$+$LinearSVC and L2-LR
+exists. \textbf{(E,F)}~PCA(32) with a LinearSVC, and L2-LR
 ($C{=}10^{-3}$) recover essentially the full-SVM AUCs, so the
 signal survives capacity reduction.
 
@@ -715,8 +714,8 @@ zero by iteration $20$.}
 Both extension LLMs generated their own drafts, judged by an external
 embedding model, LUAR-MUD. Independent metric validation recovered
 the paper's $r{=}0.244$ rmcorr to three decimal places
-(Section~\ref{sec:repro-results}), but evaluation remains
-model-on-model; a third independent generator would strengthen the
+(Section~\ref{sec:repro-results}), but one model still judges
+another; a third independent generator would strengthen the
 result.
 
 \paragraph{Workflow comparison, not raw writing skill.}
