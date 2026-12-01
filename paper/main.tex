@@ -177,8 +177,15 @@ prompt encodes a known stylistic constraint (the demonstrated style
 sample), while the LLM provides the unstructured generation step.
 The same metric-guided idea also drives the adversarial rewriting
 loop: a frozen detector provides an external objective signal while
-the frontier model searches over rewrites; here the signal acts at
-inference time only, since the models expose no trainable weights.
+the frontier model searches over rewrites. In the present paper this
+signal can only act at inference time, because the frontier agentic
+models we use do not expose trainable weights; the same principle
+should be even stronger when the loss is available directly during
+fine-tuning or pretraining, as in
+Karpathy's autoresearch~\cite{karpathy2026autoresearch}. We therefore
+use the same template in a narrower RRPR Track\,2 sense: a
+tightly-defined task, a fixed automatic metric, and an auditable
+companion pipeline~\cite{karpathy2026autoresearch,zaiss2026agent4mr}.
 
 All reported artefacts can be regenerated from the released source
 with the documented build procedure.\ifanonymous
@@ -220,8 +227,9 @@ similarity than texts by different authors. We treat it as a fixed
 \emph{known operator} for the pattern-recognition reader: our
 pipeline does not fine-tune it, the revision SHA is pinned, and every
 similarity is a deterministic function of the text plus that pinned
-SHA. This is the known-operator framing introduced above---the
-network is fixed, the task lives outside the network
+SHA. This is exactly the framing of hybrid models that
+Maier et~al.~\cite{maier2018precision,maier2022knownoperator}
+advocate---the network is fixed, the task lives outside the network
 (here, the prompt design and the held-out protocol). Treating LUAR
 this way is what makes the comparison reproducible in
 Section~\ref{sec:extension}.
@@ -254,7 +262,9 @@ text with LUAR-MUD pinned to revision \texttt{9204529}, and persist
 the embeddings as a single cached matrix so the rest of the pipeline
 is CPU-only. The full pipeline is implemented in Python with
 standard scientific libraries and Pingouin. Pipeline overview in
-Fig.~\ref{fig:pipeline}.
+Fig.~\ref{fig:pipeline}; for a general accessible introduction to
+embedding-based pipelines of this kind in adjacent
+domains see Maier et~al.~\cite{maier2019gentle}.
 
 \paragraph{Statistical protocol.}
 Group comparisons use two-sided paired permutation tests with

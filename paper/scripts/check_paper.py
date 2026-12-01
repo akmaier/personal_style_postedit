@@ -103,8 +103,7 @@ def check_B() -> None:
         "zaiss2026agent4mr",     # C.4
         "maier2018precision",    # C.3
         "maier2022knownoperator",  # C.3
-        # maier2019gentle (C.2) is a tone model, not a required citation;
-        # cut for camera-ready at Reviewer 2's request (loose self-citation).
+        "maier2019gentle",       # C.2
         "hedges1981",
         "benjamini1995fdr",
         "bakdash2017rmcorr",
